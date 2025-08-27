@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>After11 Chilled Drinks</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif;}
+    body{background:#f8f9fa;color:#333;}
+
+    header, footer{
+      background: linear-gradient(135deg,#0077ff,#00c6ff);
+      color:white;text-align:center;padding:15px;font-size:1.6rem;font-weight:bold;
+      cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,0.1);
+    }
+    footer{font-size:0.9rem;}
+
+    /* Product Grid */
+    .container{max-width:1100px;margin:30px auto;display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+      gap:20px;padding:0 20px;transition:0.4s;}
+
+    .card{background:white;border-radius:12px;box-shadow:0 4px 8px rgba(0,0,0,0.1);
+      padding:20px;text-align:center;transition:0.3s;}
+    .card:hover{transform:translateY(-5px);box-shadow:0 8px 16px rgba(0,0,0,0.2);}
+    .card img{max-width:100%;height:220px;object-fit:contain;margin-bottom:15px;}
+    .card h2{color:#0077ff;margin-bottom:10px;}
+    .price{color:#00a1ff;font-size:1.2rem;margin-bottom:10px;}
+    button{background:#0077ff;border:none;padding:10px 16px;border-radius:8px;
+      color:white;cursor:pointer;transition:0.3s;}
+    button:hover{background:#005bb5;}
+
+    /* Pages */
+    #checkoutPage,#addressPage,#paymentPage,#successPage{
+      display:none;max-width:600px;margin:30px auto;background:white;padding:25px;
+      border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,0.1);animation:fade 0.4s;}
+    #checkoutPage h2,#addressPage h2,#paymentPage h2,#successPage h2{
+      margin-bottom:15px;color:#0077ff;text-align:center;}
+    .itemRow{display:flex;justify-content:space-between;margin-bottom:10px;}
+
+    .addressForm input,.addressForm textarea{
+      width:100%;padding:12px;margin:10px 0;border:1px solid #ccc;border-radius:8px;
+    }
+
+    .success{text-align:center;}
+    .success .tick{font-size:70px;color:green;margin-bottom:10px;animation:pop 0.6s ease-in-out;}
+
+    /* Floating Cart Button */
+    .cartBtn{position:fixed;bottom:20px;right:20px;background:#0077ff;
+      padding:12px 18px;border-radius:50px;color:white;cursor:pointer;
+      box-shadow:0 4px 10px rgba(0,0,0,0.2);font-weight:bold;}
+    .cartBtn span{background:white;color:#0077ff;padding:2px 7px;
+      border-radius:50%;margin-left:6px;}
+    @media(max-width:600px){
+      .cartBtn{padding:10px 14px;font-size:0.9rem;}
+    }
+
+    @keyframes pop{0%{transform:scale(0.5);opacity:0;}100%{transform:scale(1);opacity:1;}}
+    @keyframes fade{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  </style>
+</head>
+<body>
+  <header onclick="goHome()">🥶 After11 Chilled Drinks</header>
+
+  <!-- Product Page -->
+  <section class="container" id="productPage">
+    <div class="card">
+      <img src="https://i.imgur.com/SGKp1iH.png" alt="Drink T">
+      <h2>Chilled T</h2>
+      <p class="price">₹210</p>
+      <p>A refreshing drink to cool your vibes 🍹</p>
+      <button onclick="addToCart('Chilled T',210)">Grab Now</button>
+    </div>
+
+    <div class="card">
+      <img src="https://i.imgur.com/jZzH3dE.png" alt="Drink M">
+      <h2>Chilled M</h2>
+      <p class="price">₹230</p>
+      <p>Fizzy, chilled, and made just for fun 🥤</p>
+      <button onclick="addToCart('Chilled M',230)">Grab Now</button>
+    </div>
+
+    <div class="card">
+      <img src="https://i.imgur.com/mc0Wm3I.png" alt="Drink C">
+      <h2>Chilled C</h2>
+      <p class="price">₹230</p>
+      <p>Cool and sparkling – your fun-time companion 🧊</p>
+      <button onclick="addToCart('Chilled C',230)">Grab Now</button>
+    </div>
+  </section>
+
+  <!-- Checkout Page -->
+  <section id="checkoutPage">
+    <h2>🛒 Your Cart</h2>
+    <div id="cartItems"></div>
+    <p style="text-align:right;"><strong>Total: ₹<span id="totalAmount">0</span></strong></p>
+    <button onclick="proceedToAddress()">Proceed</button>
+  </section>
+
+  <!-- Address Page -->
+  <section id="addressPage">
+    <h2>📦 Delivery Details</h2>
+    <div class="addressForm">
+      <input type="text" id="name" placeholder="Full Name" required>
+      <textarea id="address" rows="3" placeholder="Full Address" required></textarea>
+      <input type="tel" id="phone" placeholder="Phone Number" required>
+    </div>
+    <button onclick="proceedToPayment()">Proceed to Payment</button>
+  </section>
+
+  <!-- Payment Page -->
+  <section id="paymentPage">
+    <h2>💳 Payment</h2>
+    <p>Select Payment Method:</p>
+    <label><input type="radio" name="payment" value="cod" checked> Cash on Delivery</label>
+    <br><br>
+    <button onclick="placeOrder()">Confirm Order</button>
+  </section>
+
+  <!-- Success Page -->
+  <section id="successPage" class="success">
+    <div class="tick">✅</div>
+    <h2>Order Placed Successfully!</h2>
+    <p>Thank you for chilling with After11 😎</p>
+    <button onclick="goHome()">Back to Shop</button>
+  </section>
+
+  <!-- Floating Cart Button -->
+  <div class="cartBtn" onclick="openCart()">🛒 Cart <span id="cartCount">0</span></div>
+
+  <footer>© 2025 After11 Drinks. Stay Cool, Stay Fun 🥶</footer>
+
+  <script>
+    let cart = [];
+
+    function addToCart(name,price){
+      let item=cart.find(i=>i.name===name);
+      if(!item){cart.push({name,price,qty:1});}
+      else{item.qty++;}
+      updateCartCount();
+    }
+
+    function updateCartCount(){
+      let count=cart.reduce((acc,it)=>acc+it.qty,0);
+      document.getElementById("cartCount").innerText=count;
+    }
+
+    function openCart(){
+      if(cart.length===0){alert("⚠️ Your cart is empty!");return;}
+      showPage("checkoutPage");
+      renderCart();
+    }
+
+    function renderCart(){
+      let cartDiv=document.getElementById("cartItems");
+      cartDiv.innerHTML="";
+      let total=0;
+      cart.forEach((item,index)=>{
+        total+=item.price*item.qty;
+        cartDiv.innerHTML+=`
+          <div class="itemRow">
+            <span>${item.name} (₹${item.price})</span>
+            <div>
+              <button onclick="updateQty(${index},-1)">-</button>
+              ${item.qty}
+              <button onclick="updateQty(${index},1)">+</button>
+            </div>
+          </div>`;
+      });
+      document.getElementById("totalAmount").innerText=total;
+    }
+
+    function updateQty(index,change){
+      cart[index].qty+=change;
+      if(cart[index].qty<=0)cart.splice(index,1);
+      renderCart();updateCartCount();
+    }
+
+    function proceedToAddress(){
+      if(cart.length===0){alert("⚠️ Your cart is empty!");return;}
+      showPage("addressPage");
+    }
+
+    function proceedToPayment(){
+      let name=document.getElementById("name").value.trim();
+      let address=document.getElementById("address").value.trim();
+      let phone=document.getElementById("phone").value.trim();
+      if(!name||!address||!phone){alert("⚠️ Please fill in all details");return;}
+      showPage("paymentPage");
+    }
+
+    function placeOrder(){
+      let payment=document.querySelector('input[name="payment"]:checked').value;
+      if(payment!=="cod"){alert("Only COD available now");return;}
+      cart=[];updateCartCount();
+      showPage("successPage");
+    }
+
+    function goHome(){
+      showPage("productPage");
+    }
+
+    function showPage(pageId){
+      ["productPage","checkoutPage","addressPage","paymentPage","successPage"].forEach(id=>{
+        document.getElementById(id).style.display="none";
+      });
+      document.getElementById(pageId).style.display= pageId==="productPage" ? "grid" : "block";
+    }
+  </script>
+</body>
+</html>
